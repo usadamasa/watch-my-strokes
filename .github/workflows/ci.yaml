@@ -90,6 +90,11 @@ jobs:
       - name: Run Biome (lint + format check)
         run: bun run lint
 
+      # 週次の vulncheck.yaml も同じコマンドで合否を決める。Biome で落ちても検査の結果は見せる
+      - name: Run bun audit
+        if: ${{ !cancelled() }}
+        run: bun audit
+
   metrics:
     name: Code Metrics
     runs-on: ubuntu-latest

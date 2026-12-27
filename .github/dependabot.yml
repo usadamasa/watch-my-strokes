@@ -10,7 +10,8 @@ updates:
   #
   # bun は version updates だけで、security updates は出ない。依存グラフも
   # package.json の直接依存しか載せず、bun.lock の推移的依存の alert は出ない。
-  # 脆弱性の修正も週次の version updates を待つか、`bun audit` で見つけて手で上げる。
+  # 脆弱性の修正も週次の version updates を待つか、`bun audit` (CI と週次の
+  # vulncheck.yaml が回す) で見つけて手で上げる。
   #
   # ルートの 1 エントリで apps/* と packages/* の依存も上がる。Dependabot の bun
   # の file fetcher がルート package.json の workspaces から各 package.json を

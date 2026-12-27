@@ -84,6 +84,7 @@ bun test           # 変化検知 / クールダウン / コーチエンジン�
 bun run typecheck  # tsgo (@typescript/native-preview) による型チェック
 bun run lint       # Biome (リント + フォーマットチェック)
 bun run format     # Biome による自動整形
+bun audit          # bun.lock にある依存(推移的依存も含む)の既知の脆弱性の検査
 ```
 
 ## CI
@@ -94,9 +95,12 @@ bun run format     # Biome による自動整形
 | --------------- | ------------------------------------------------------------------------------------------------------------ |
 | Build           | tsgo 型チェック + Vite ビルド                                                                                |
 | Test            | `bun test --coverage`(カバレッジはジョブサマリーに出力)                                                      |
-| Lint            | `biome ci`(リント + フォーマットチェック)                                                                    |
+| Lint            | `biome ci`(リント + フォーマットチェック)と `bun audit`(依存の脆弱性検査)                                    |
 | Code Metrics    | scc による行数・複雑度の計測(ジョブサマリーに出力)                                                           |
 | ci-status-check | 上記のいずれかが失敗したときだけ起動して失敗する集約ジョブ。ブランチ保護の required check にはこれを指定する |
+
+`.github/workflows/vulncheck.yaml` は毎週月曜 9:00(日本時間)と手動起動で `bun audit` を実行する。
+PR が無い間に公開された脆弱性を拾うためのもの。
 
 ## E2Eシミュレーション
 
