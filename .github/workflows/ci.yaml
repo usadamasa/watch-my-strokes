@@ -62,7 +62,9 @@ jobs:
       - name: Setup Bun
         uses: ./.github/actions/setup-bun
 
+      # shell を明示すると pipefail が付く。省くと tee の成功が step の結果になり、テストが落ちても CI が通る
       - name: Run tests with coverage
+        shell: bash
         run: bun test apps packages scripts --coverage 2>&1 | tee test-output.txt
 
       - name: Publish coverage report
