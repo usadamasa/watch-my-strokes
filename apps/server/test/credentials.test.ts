@@ -49,6 +49,8 @@ function writeProfile(opts: { credentials: boolean; configJson?: string }) {
         refresh_token: "sk-ant-ort01-test",
         expires_at: 4102444800,
       }),
+      // SDK は、他のユーザーが読める権限の認証ファイルを拒否する
+      { mode: 0o600 },
     );
   }
 }
