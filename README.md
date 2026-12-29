@@ -47,7 +47,9 @@ bun run dev:web
 
 ### ポートが埋まっているとき
 
+8787 は別のプロセスが常時 LISTEN していることがある。
 サーバーが `EADDRINUSE` で起動しないときは、`lsof -nP -iTCP:8787 -sTCP:LISTEN` で使っているプロセスを確かめる。
+Bun はポートの衝突も bind の拒否も同じ `EADDRINUSE` で報告するので、エラーだけでは見分けられない。
 別のプロセスが使っていれば、サーバーのポートを `PORT` で変える。
 フロントエンドのプロキシ先は `SERVER_PORT` に同じ値を渡して合わせる。
 8791 と 5179 は E2E シミュレーションが使うので避ける。
@@ -121,3 +123,20 @@ Chrome の security fix はマシンの Chrome の更新で取り込む。playwr
 ```bash
 CHROMIUM_PATH=/path/to/chrome bun run simulate
 ```
+
+## Claude Code の sandbox 内で開発するとき
+
+- サーバーの bind は `.claude/settings.json` の `sandbox.network.allowLocalBinding: true` で許可している。
+  この設定は新しいセッションからしか効かない。設定を変えた後も `EADDRINUSE` が出るときは、セッションを開き直す
+- node が無い環境では、型チェックとリントを次のコマンドで検証する
+
+  ```bash
+  bun ./node_modules/.bin/tsgo --noEmit -p apps/server/tsconfig.json
+  bun ./node_modules/.bin/tsgo --noEmit -p apps/web/tsconfig.json
+  bun ./node_modules/.bin/tsgo --noEmit -p scripts/tsconfig.json
+  bun ./node_modules/.bin/biome ci .
+  ```
+
+- `bun run simulate` はマシンの Chrome を使うので、sandbox 内では起動できない。
+  完走の確認は、ユーザーに `! bun run simulate` を打ってもらう
+- ブラウザでの確認は chrome-devtools MCP を第一候補にする
